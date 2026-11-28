@@ -25,7 +25,7 @@ This document provides a comprehensive overview of the context, architecture, an
 | Auth         | Supabase Auth                           |
 | Charts       | Recharts                                |
 | Drag & Drop  | dnd-kit                                 |
-| Date         | date-fns, react-day-picker              |
+| Date         | date-fns, react-calendar                |
 | Notification | Sonner (toast)                          |
 | Package Mgr  | pnpm                                    |
 | Deployment   | Vercel                                  |

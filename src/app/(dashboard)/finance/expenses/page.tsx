@@ -2,9 +2,8 @@
 
 import ExpensesTable from "@/components/finance/expenses-table";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { DateRange } from "react-day-picker";
 import { endOfMonth, format, startOfMonth } from "date-fns";
-import DateRangePicker from "@/components/ui/date-range-picker";
+import DateRangePicker, { DateRange } from "@/components/ui/date-range-picker";
 import { Category, ExpenseWithCategory } from "@/lib/supabase/types-helper";
 import { getCategoriesByType } from "@/lib/api/categories";
 import { getExpenses } from "@/lib/api/expenses";

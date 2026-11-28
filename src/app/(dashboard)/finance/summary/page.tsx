@@ -1,6 +1,7 @@
 "use client"
 
 import SummaryTable from "@/components/finance/summary-table";
+import DatePicker from "@/components/ui/date-picker";
 import { getBudgetsByYear } from "@/lib/api/budget";
 import { getExpensesByYear } from "@/lib/api/expenses";
 import { getIncomeByYear } from "@/lib/api/income";
@@ -8,8 +9,6 @@ import { ExpenseWithCategory, IncomeWithCategory, MonthlyBudget } from "@/lib/su
 import { notify } from "@/lib/toast";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-
-const AVAILABLE_YEARS = [2024, 2025, 2026]
 
 function SummaryContent() {
   const searchParams = useSearchParams()
@@ -56,19 +55,11 @@ function SummaryContent() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3 overflow-x-scroll scrollbar-none">
-        {AVAILABLE_YEARS.map((year) => (
-          <button
-            key={year}
-            onClick={() => handleYearChange(year)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer ${
-              selectedYear === year
-                ? "bg-c3 text-white"
-                : "bg-white border border-c4 text-c2 hover:border-c3 hover:text-c3"
-            }`}
-          >
-            {year}
-          </button>
-        ))}
+        <DatePicker 
+          value={selectedYear.toString()}
+          onChange={(val) => handleYearChange(Number(val))}
+          precision="year"
+        />
       </div>
 
       {loading ? (
