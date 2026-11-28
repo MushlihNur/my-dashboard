@@ -1,4 +1,5 @@
 import { buildWatermarkLines, getShareByToken } from "@/lib/share"
+import path from "path"
 import sharp from "sharp"
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -10,6 +11,7 @@ const escapeXml = (s: string) =>
 const toLatin = (s: string) => s.replace(/[^\x20-\x7E]/g, "?")
 
 async function watermarkImage(input: Buffer, lines: string[]) {
+  process.env.FONTCONFIG_PATH = path.join(process.cwd(), "src/assets/fonts")
   const oriented = await sharp(input).rotate().toBuffer()
   const { width = 1000, height = 1000, format } = await sharp(oriented).metadata()
 
@@ -31,8 +33,8 @@ async function watermarkImage(input: Buffer, lines: string[]) {
 
   const svg = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
     <g transform="rotate(-30 ${width / 2} ${height / 2})"
-       font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="bold"
-       fill="#000" fill-opacity="0.22" stroke="#fff" stroke-opacity="0.35" stroke-width="${fontSize / 14}">
+       font-family="Roboto, sans-serif" font-size="${fontSize}" font-weight="bold"
+       fill="#000" fill-opacity="0.3" stroke="#fff" stroke-opacity="0.35" stroke-width="${fontSize / 14}">
       ${cells.join("")}
     </g></svg>`
 

@@ -5,8 +5,16 @@ import { format, parseISO } from "date-fns"
 import { useState } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import { Button } from "./button"
-import { Calendar } from "./calendar"
+import { Calendar, type Precision } from "./calendar"
 import { CalendarIcon } from "lucide-react"
+
+type Value = Date | null | [Date | null, Date | null]
+
+const FORMATS: Record<Precision, { value: string; display: string }> = {
+  day: { value: "yyyy-MM-dd", display: "dd MMM yyyy" },
+  month: { value: "yyyy-MM", display: "MMM yyyy" },
+  year: { value: "yyyy", display: "yyyy" },
+}
 
 interface DatePickerProps {
   label?: string
@@ -14,6 +22,7 @@ interface DatePickerProps {
   onChange?: (value: string) => void
   placeholder?: string
   className?: string
+  precision?: Precision
 }
 
 export default function DatePicker({
@@ -22,20 +31,22 @@ export default function DatePicker({
   onChange,
   placeholder = "Pick a date",
   className,
+  precision = "day",
 }: DatePickerProps) {
   const [open, setOpen] = useState(false)
-  const selected = value ? parseISO(value) : undefined
+  const fmt = FORMATS[precision]
+  const selected = value ? parseISO(value) : null
   const today = new Date()
-  const currentYear = today.getFullYear()
 
-  function handleSelect(date: Date | undefined) {
+  function handleChange(v: Value) {
+    const date = Array.isArray(v) ? v[0] : v
     if (!date) return
-    onChange?.(format(date, "yyyy-MM-dd"))
+    onChange?.(format(date, fmt.value))
     setOpen(false)
   }
 
   function handleToday() {
-    onChange?.(format(today, "yyyy-MM-dd"))
+    onChange?.(format(today, fmt.value))
     setOpen(false)
   }
 
@@ -54,35 +65,23 @@ export default function DatePicker({
             )}
           >
             <CalendarIcon size={16} className="mr-2 text-c2 shrink-0" />
-            {value ? format(parseISO(value), "dd MMM yyyy") : placeholder}
+            {selected ? format(selected, fmt.display) : placeholder}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0 bg-white border-c4" align="start">
           <Calendar
-            mode="single"
-            selected={selected}
-            onSelect={handleSelect}
-            captionLayout="dropdown"
-            defaultMonth={selected ?? today}
-            autoFocus
-            startMonth={new Date(currentYear - 100, 0)}
-            endMonth={new Date(currentYear + 100, 11)}
-            classNames={{
-              today: cn(
-                "relative font-semibold text-c2",
-                "after:absolute after:bottom-0.5 after:left-1/2 after:-translate-x-1/2",
-                "after:w-1 after:h-1 after:rounded-full after:bg-c2"
-              ),
-              outside: "text-slate-400 opacity-50 aria-selected:opacity-30",
-            }}
+            precision={precision}
+            value={selected}
+            onChange={handleChange}
           />
 
           <div className="px-3 pb-3 border-t border-c4 pt-2">
             <button
+              type="button"
               onClick={handleToday}
               className="w-full text-xs font-medium text-c2 hover:text-c3 hover:bg-c1 py-1.5 rounded-lg transition cursor-pointer"
             >
-              Today — {format(today, "dd MMM yyyy")}
+              Today — {format(today, fmt.display)}
             </button>
           </div>
         </PopoverContent>

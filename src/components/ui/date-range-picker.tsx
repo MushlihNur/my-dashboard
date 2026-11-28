@@ -1,22 +1,58 @@
 "use client"
 
-import { DateRange } from "react-day-picker"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import { Button } from "./button"
 import { CalendarIcon } from "lucide-react"
-import { Calendar } from "./calendar"
+import { Calendar, type Precision } from "./calendar"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
+import { useState } from "react"
+
+type Value = Date | null | [Date | null, Date | null]
+
+export interface DateRange {
+  from?: Date
+  to?: Date
+}
+
+const DISPLAY: Record<Precision, string> = {
+  day: "dd MMM yyyy",
+  month: "MMM yyyy",
+  year: "yyyy",
+}
 
 interface DateRangePickerProps {
   value: DateRange | undefined
   onChange: (range: DateRange | undefined) => void
   className?: string
+  precision?: Precision
 }
 
-export default function DateRangePicker({ value, onChange, className }: DateRangePickerProps) {
+export default function DateRangePicker({
+  value,
+  onChange,
+  className,
+  precision = "day",
+}: DateRangePickerProps) {
+  const [open, setOpen] = useState(false)
+  const display = DISPLAY[precision]
+
+  const calendarValue: Value = value?.from
+    ? [value.from, value.to ?? null]
+    : null
+
+  function handleChange(v: Value) {
+    if (!Array.isArray(v)) {
+      onChange(v ? { from: v } : undefined)
+      return
+    }
+    const [from, to] = v
+    onChange(from ? { from, to: to ?? undefined } : undefined)
+    if (from && to) setOpen(false)
+  }
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
@@ -30,10 +66,10 @@ export default function DateRangePicker({ value, onChange, className }: DateRang
           {value?.from ? (
             value.to ? (
               <>
-                {format(value.from, "dd MMM yyyy")} – {format(value.to, "dd MMM yyyy")}
+                {format(value.from, display)} – {format(value.to, display)}
               </>
             ) : (
-              format(value.from, "dd MMM yyyy")
+              format(value.from, display)
             )
           ) : (
             "Pick a date range"
@@ -42,19 +78,11 @@ export default function DateRangePicker({ value, onChange, className }: DateRang
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0 bg-white border-c4" align="start">
         <Calendar
-          mode="range"
-          selected={value}
-          onSelect={onChange}
-          numberOfMonths={1}
-          captionLayout="dropdown"
-          defaultMonth={value?.from}
-          classNames={{
-            root: "w-64",
-            range_start: "[&_button]:!rounded-r-none",
-            range_end: "[&_button]:!rounded-l-none",
-            range_middle: "bg-c3/20 rounded-none",
-            today: "rounded-inherit",
-          }}
+          precision={precision}
+          selectRange
+          allowPartialRange
+          value={calendarValue}
+          onChange={handleChange}
         />
       </PopoverContent>
     </Popover>

@@ -2,14 +2,13 @@
 
 import IncomeFormDialog from "@/components/finance/income-form-dialog";
 import IncomeTable from "@/components/finance/income-table";
-import DateRangePicker from "@/components/ui/date-range-picker";
+import DateRangePicker, { DateRange } from "@/components/ui/date-range-picker";
 import { getCategoriesByType } from "@/lib/api/categories";
 import { getIncome } from "@/lib/api/income";
 import { Category, IncomeWithCategory } from "@/lib/supabase/types-helper";
 import { endOfMonth, format, startOfMonth } from "date-fns";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { DateRange } from "react-day-picker";
 
 const today = new Date()
 
